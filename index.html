@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suisse → Chine 2024</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* En-tête, photos rondes et visionneuse : repris tels quels du site AfricaTrip (src/template.html). */
+:root{--bg:#14110E;--panel:#1E1813;--panel2:#28201A;--line:#3A2F24;--sand:#EFE7D6;--sand-dim:#B6A98F;--muted:#80735C;--c1:#E8924A;--c2:#4FB7B3;
+  --display:"Oswald",sans-serif;--mono:"Space Mono",monospace;--body:"Inter",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#000;color:var(--sand);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+header{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+  padding:14px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1b1610,#14110E)}
+.brand{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;line-height:1;margin:0}
+.brand .pin{color:var(--c1)}
+.tagline{font-family:var(--mono);font-size:11px;color:var(--sand-dim);letter-spacing:.02em}
+.head-stats{margin-left:auto;display:flex;gap:26px}
+.stat{display:flex;flex-direction:column;gap:2px;text-align:right}
+.stat b{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.04em;color:var(--sand);white-space:nowrap}
+/* odomètre mécanique : chaque chiffre est une bande 0-9 qui roule dans sa
+   fenêtre (dégradé haut/bas = ombrage du tambour). Space Mono, chasse fixe */
+/* NB : les chiffres sont des <span> DANS .stat, donc `.stat span` (9.5px,
+   gris terne) les attrape — d'où les sélecteurs .odo X, plus spécifiques */
+.stat b.odo{--oh:1.34em;display:inline-flex;align-items:stretch;font-family:var(--mono);
+  font-weight:700;font-size:17px;letter-spacing:0;line-height:1}
+/* les 3 sont des <span> : il faut TOUS les sortir de `.stat span`, sinon la
+   taille repart à 9.5px au premier maillon oublié (le rouleau, ici) */
+.odo .odo-d,.odo .odo-r,.odo .odo-sep{font-size:inherit;color:var(--sand);
+  letter-spacing:0;text-transform:none}
+.odo .odo-d{display:block;width:.68em;height:var(--oh);overflow:hidden;position:relative;
+  background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,0) 36%,
+    rgba(0,0,0,0) 64%,rgba(0,0,0,.34));border-radius:2px;margin-left:1px}
+.odo .odo-r{display:block;transition:transform .45s cubic-bezier(.24,1.25,.4,1)}
+.odo .odo-r i{display:block;height:var(--oh);line-height:var(--oh);font-style:normal;
+  text-align:center}
+.odo .odo-sep{display:block;width:.3em;text-align:center;line-height:var(--oh)}
+.stat span{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+.stat:last-child{min-width:86px}
+.sec-tl{flex:1 1 300px;min-width:260px;align-self:center;margin:0 6px;display:grid;grid-template-columns:auto 1fr auto;column-gap:16px;align-items:center}
+.tl-head{grid-row:1/3;display:flex;align-items:center;justify-content:space-between;gap:12px;width:236px}
+.tl-head>div{min-width:0}
+.tl-date{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.03em;text-transform:capitalize}
+.tl-loc{font-family:var(--mono);font-size:9px;color:var(--c1);letter-spacing:.04em;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sac .tl-loc{color:var(--c2)}
+.play{width:30px;height:30px;border-radius:50%;background:var(--c1);border:none;color:#1a120a;display:grid;place-items:center;flex:0 0 auto;padding:0;transition:transform .1s,filter .15s}
+.play:hover{filter:brightness(1.08)}
+.play:active{transform:scale(.94)}
+.scrub{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:4px;margin:2px 0 3px;cursor:pointer;
+  background:linear-gradient(90deg,var(--c1) 0%,var(--c1) var(--pct,0%),var(--line) var(--pct,0%),var(--line) 100%)}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--sand);border:3px solid var(--c1);cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.scrub::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--sand);border:3px solid var(--c1);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:var(--muted);letter-spacing:.05em}
+#diapo{grid-row:1/3;grid-column:3;height:30px;padding:0 13px;border-radius:15px;border:1px solid var(--c1);background:none;color:var(--c1);font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#diapo:hover,.diapo #diapo{background:var(--c1);color:#1a120a}
+#cadre{position:fixed;z-index:5;left:0;top:var(--haut);bottom:0;width:50%;cursor:pointer;container-type:size;display:grid;grid-template:100%/100%;place-items:center}
+/* pas de fondu à l'arrivée : en enchaînant vite, il laisserait la pile transparente */
+#cadre figure{grid-area:1/1;margin:0;position:relative;transition:opacity .3s,transform .5s cubic-bezier(.2,.8,.3,1)}
+#cadre figure.part{opacity:0}
+#cadre img{display:block}
+/* tirages posés sur la carte */
+#cadre figure{background:#F7F4EC;padding:12px;box-shadow:0 2px 4px rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.5);transform:rotate(var(--r)) translateY(-18px) scale(1.05)}
+#cadre figure.vu{transform:rotate(var(--r))}
+#cadre img{max-width:calc(100cqw - 110px);max-height:calc(100cqh - 90px)}
+.diapo #photos{display:none}
+:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+
+/* scène : le ciel, la Terre, les tracés, puis les photos et le marqueur posés dessus */
+#scene{position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#scene.tire{cursor:grabbing}#scene.vise{cursor:pointer}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#moi{position:absolute;z-index:400;left:0;top:0;width:58px;height:46px;margin:-44px 0 0 -29px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))}
+#moi svg{position:absolute;inset:0;width:100%;height:100%}
+#moi.gauche svg{transform:scaleX(-1)}
+/* image de la voiture propre au voyage (trip.json, « voiture »), une par sens pour que le 95 reste lisible */
+#moi img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;display:none}
+#moi.perso{width:104px;height:89px;margin:-84px 0 0 -52px}#moi.perso svg{display:none}
+#moi.perso:not(.apied):not(.gauche) .droite,#moi.perso:not(.apied).gauche .gauche,#moi.perso.apied .marche{display:block}
+#moi.gauche .marche{transform:scaleX(-1)}
+#credit{position:absolute;right:8px;bottom:5px;font-size:10px;color:rgba(255,255,255,.62);text-shadow:0 1px 2px #000;pointer-events:none}
+#plaque{position:absolute;z-index:500;left:0;top:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;pointer-events:none;white-space:nowrap;font-size:12px;color:var(--sand-dim)}
+#plaque strong{display:block;font-weight:600;font-size:13px;color:var(--sand)}
+.bulle{position:absolute;left:0;top:0;margin:-4px 0 0 -22px;width:44px;height:46px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:12px}
+.bulle:hover{z-index:300!important}
+.map-photo{position:relative;width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid var(--sand-dim);
+  box-shadow:0 2px 8px rgba(0,0,0,.5);background:var(--panel2)}
+.map-photo img{width:100%;height:100%;object-fit:cover;display:block}
+/* amas (cluster) : au lieu d'un simple chiffre, un petit EMPILEMENT des vraies
+   vignettes / têtes présentes ici (jusqu'à 3, en éventail) + compteur discret */
+.pile{position:relative;width:44px;height:46px}
+.pile-item{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;
+  background-color:var(--panel2);background-position:center;background-repeat:no-repeat;
+  box-shadow:0 2px 7px rgba(0,0,0,.6);display:grid;place-items:center;
+  font-family:var(--display);font-weight:700;font-size:12px;color:var(--sand)}
+.pile-photos .pile-item{border:2px solid var(--sand-dim);background-size:cover}
+.pile-top{transform:translate(-50%,-50%);z-index:3}
+.pile-b1{transform:translate(-50%,-50%) translate(7px,-4px) scale(.9);z-index:2}
+.pile-b2{transform:translate(-50%,-50%) translate(-7px,-6px) scale(.82);z-index:1}
+.pile-n{position:absolute;right:0;bottom:0;min-width:17px;height:17px;padding:0 3px;
+  border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;
+  font-size:10px;line-height:1;color:#1a120a;background:var(--c1);border:1.5px solid var(--bg);
+  box-shadow:0 1px 5px rgba(0,0,0,.5);z-index:5}
+
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(20,17,14,.93);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+.lightbox.open{display:flex}
+.lb-stage{display:flex;align-items:center;justify-content:center}
+.lightbox img{max-width:92vw;max-height:82vh;border-radius:10px;box-shadow:0 12px 50px rgba(0,0,0,.7);border:1px solid var(--line)}
+.lightbox-cap{font-family:var(--mono);font-size:11px;color:var(--sand-dim);letter-spacing:.05em;text-align:center}
+.lb-nav{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:66px;z-index:2001;
+  display:grid;place-items:center;background:rgba(30,24,19,.85);border:1px solid var(--line);
+  border-radius:10px;color:var(--sand);font-size:28px;line-height:1;padding:0 0 4px}
+.lb-nav:hover{background:var(--panel2);border-color:var(--sand-dim)}
+.lb-prev{left:14px}.lb-next{right:14px}
+
+@media(max-width:1240px){.stat:last-child{display:none}.tl-head{width:200px}#diapo{width:36px;padding:0;justify-content:center}#diapo span{display:none}}
+@media(max-width:880px){
+  #moi.perso{width:84px;height:72px;margin:-68px 0 0 -42px}
+  header{padding:8px 14px 9px;gap:4px 10px;align-items:center}
+  .brand{font-size:15px}.tagline{display:none}
+  .head-stats{gap:10px}.head-stats .stat:last-child{display:none}
+  .stat b{font-size:13px}.stat b.odo{font-size:12.5px}.stat span{font-size:7.5px;letter-spacing:.06em}
+  .sec-tl{order:5;flex-basis:100%;min-width:0;margin:2px 0 0;column-gap:12px}
+  .tl-head{width:176px}.tl-date{font-size:13.5px;white-space:nowrap}.tl-loc{font-size:8.5px}
+  .play{width:27px;height:27px}.scrub{margin:0;grid-row:1/3;align-self:center}.ticks{display:none}
+  #diapo{height:27px;width:34px;padding:0;justify-content:center}#diapo span{display:none}
+  #cadre{width:100%;bottom:auto;height:calc((100% - var(--haut))*.56)}
+  #cadre img{max-width:calc(100cqw - 60px);max-height:calc(100cqh - 48px)}#cadre figure{padding:8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 class="brand"><span class="pin">◆</span> <span id="titre"></span></h1>
+    <div class="tagline" id="tagline"></div>
+  </div>
+  <section class="sec-tl" aria-label="Déroulé du voyage">
+    <div class="tl-head">
+      <div><div class="tl-date" id="tl-date">—</div><div class="tl-loc" id="tl-loc">—</div></div>
+      <button class="play" id="lire" type="button" aria-label="Lecture"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2l11 6-11 6z"/></svg></button>
+    </div>
+    <input type="range" class="scrub" id="curseur" min="0" value="0" step="1" aria-label="Date du voyage">
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <button id="diapo" type="button" aria-label="Diaporama" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3h13v10h-13zM2 11.5l3.500-3.500 3 3 2-2 3.500 3.500"/></svg><span>Diaporama</span></button>
+  </section>
+  <div class="head-stats">
+    <div class="stat"><b id="s-day">—</b><span>jour</span></div>
+    <div class="stat"><b id="s-km">—</b><span>km parcourus</span></div>
+    <div class="stat"><b id="s-mode">—</b><span>transport</span></div>
+  </div>
+</header>
+<div id="scene">
+<canvas id="ciel" aria-hidden="true"></canvas>
+<canvas id="terre" aria-hidden="true"></canvas>
+<canvas id="globe" aria-hidden="true"></canvas>
+<div id="photos"></div>
+<div id="moi" hidden aria-hidden="true">
+<svg id="i-voiture" viewBox="0 0 76 60">
+  <path d="M5 45V31q0-5 4-10l5-7q3-4 9-4h18q6 0 10 4l9 9 9 3q5 2 5 8v11z" fill="#E08573" stroke="#1B1210" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M12 24l5-7q2-2 5-2h6v9zM32 15h9q4 0 7 3l6 6H32z" fill="#17262D"/>
+  <path d="M30 14v30M5 36h9M65 32h7" stroke="#A9594B" stroke-width="1.6" fill="none"/>
+  <path d="M66 28l6 2v4h-5z" fill="#FFF4CF"/><path d="M5 28h4v6H5z" fill="#E02B2B"/>
+  <g stroke="#1B1210" stroke-width="2"><circle cx="19" cy="46" r="8" fill="#26292B"/><circle cx="58" cy="46" r="8" fill="#26292B"/></g>
+  <circle cx="19" cy="46" r="3.8" fill="#C9CED1"/><circle cx="58" cy="46" r="3.8" fill="#C9CED1"/>
+</svg>
+<svg id="i-sac" viewBox="0 0 76 60" hidden>
+  <g stroke="#0B1F29" stroke-width="2.5" stroke-linejoin="round">
+  <rect x="21" y="1.5" width="34" height="10" rx="5" fill="#F0A33A"/>
+  <path d="M24 20q0-9 9-9h10q9 0 9 9v29q0 6-6 6H30q-6 0-6-6z" fill="#2F9CC4"/>
+  <rect x="17" y="31" width="8" height="17" rx="4" fill="#227A9C"/><rect x="51" y="31" width="8" height="17" rx="4" fill="#227A9C"/>
+  <path d="M23 19q15 9 30 0v-2q-2-7-10-7H33q-8 0-10 7z" fill="#74D9FF"/>
+  <rect x="29" y="33" width="18" height="15" rx="4" fill="#74D9FF"/></g>
+  <path d="M29 38h18M38 20v7" stroke="#0B1F29" stroke-width="2" fill="none"/>
+</svg>
+</div>
+<div id="plaque" hidden></div>
+<div id="credit" hidden>Images © Esri, Maxar, Earthstar Geographics</div>
+</div>
+<div id="cadre" hidden></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photos">
+  <button class="lb-nav lb-prev" type="button" aria-label="Photo précédente">‹</button>
+  <div class="lb-stage"><img src="" alt=""></div>
+  <div class="lightbox-cap"></div>
+  <button class="lb-nav lb-next" type="button" aria-label="Photo suivante">›</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="terre.js"></script>
+<script>
+const $=id=>document.getElementById(id),S=$('scene'),C=$('globe'),x=C.getContext('2d'),borne=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SLUG=(new URLSearchParams(location.search).get('v')||'suisse-chine').replace(/[^a-z0-9-]/g,''),BASE='./';
+const ATLAS='https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-',OMBRE='rgba(0,8,18,.75)',VOITURE='#E8924A',SAC='#4FB7B3',HEURE=36e5;
+// Seulement les pays traversés : près d'une frontière, les contours simplifiés débordent chez le voisin
+const PAYS={Switzerland:'Suisse',Italy:'Italie',Slovenia:'Slovénie',Croatia:'Croatie',Serbia:'Serbie',Bulgaria:'Bulgarie',Turkey:'Turquie',Georgia:'Géorgie',Russia:'Russie',Kazakhstan:'Kazakhstan',Uzbekistan:'Ouzbékistan',Tajikistan:'Tadjikistan',China:'Chine',Laos:'Laos',Thailand:'Thaïlande'};
+const VITESSE={voiture:45,route:55,train:95,bateau:25};           // km/h, pour placer les déplacements juste avant chaque arrivée
+const proj=d3.geoOrthographic().clipAngle(90).precision(.4),chemin=d3.geoPath(proj,x);
+const nomCourt=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/\s*\?$/,'').trim();
+let E=[],legs=[],t0=0,tFin=0,t=0,iSac=0,perso=false,persoSac=false,pays=[],bords=null,L=0,H=0,R0=1,z=1,rot=[-55,-30],suivre=false,joue=false,prevu=0,dernier=0,ici=null;
+const Z=2.7;
+
+const T=creerTerre($('terre'),$('ciel'),()=>dessiner());
+let haut=60,D=null;
+// partie de l'écran réservée au globe : tout, ou à côté (en dessous sur téléphone) de la photo pendant le diaporama
+const zone=()=>{const h=H-haut;return !D?[0,haut,L,h]:L>880?[L/2,haut,L/2,h]:[0,haut+h*.56,L,h*.44]};
+const centre=()=>{const [a,b,w,h]=zone();return [a+w/2,b+h/2]};
+function taille(){const d=Math.min(devicePixelRatio||1,2);L=innerWidth;H=innerHeight;haut=document.querySelector('header').offsetHeight;C.width=L*d;C.height=H*d;x.setTransform(d,0,0,d,0,0);
+  document.documentElement.style.setProperty('--haut',haut+'px');const q=zone();R0=Math.min(q[2]*.44,q[3]*.43);T.taille(L,H,d,...centre(),R0);dessiner()}
+function dessiner(){if(!prevu)prevu=requestAnimationFrame(rendre)}
+
+// Où est-on à l'instant t ? On reste à l'étape, puis on part juste à temps pour arriver à la suivante.
+function etat(q){
+  let i=0;while(i<legs.length&&legs[i].arr<=q)i++;
+  if(i===legs.length)return {i,f:0,pos:E.at(-1).p,km:legs.at(-1)?.fin||0,route:false};
+  const l=legs[i];if(q<=l.dep)return {i,f:0,pos:E[i].p,km:l.debut,route:false};
+  const k=(q-l.dep)/(l.arr-l.dep)*l.km;let j=d3.bisectLeft(l.cum,k);j=borne(j,1,l.cum.length-1);
+  const n=l.cum[j]-l.cum[j-1],f=n?(k-l.cum[j-1])/n:0,a=l.geo[j-1],b=l.geo[j];
+  return {i,j,pos:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],km:l.debut+k,route:true};
+}
+const devant=p=>d3.geoDistance(p,[-rot[0],-rot[1]])<Math.PI/2-.02;
+function trait(pts,c,w,a=1){if(pts.length<2)return;x.globalAlpha=a;x.strokeStyle=c;x.lineWidth=w;x.beginPath();chemin({type:'LineString',coordinates:pts});x.stroke();x.globalAlpha=1}
+function rendre(maintenant){
+  prevu=0;const dt=Math.min(100,maintenant-dernier);dernier=maintenant;
+  if(joue)avancer(dt);else if(D?.joue)defiler(dt);
+  const s=ici=E.length?etat(t):null;
+  if(s&&suivre){const c=[-s.pos[0],-s.pos[1]],k=joue||D?1-Math.exp(-dt/(D?420:260)):1,ecart=((c[0]-rot[0]+540)%360)-180;
+    rot=[rot[0]+ecart*k,rot[1]+(c[1]-rot[1])*k]}
+  const [cx,cy]=centre(),r=R0*z;x.clearRect(0,0,L,H);
+  proj.translate([cx,cy]).scale(r).rotate(rot).clipExtent([[-20,-20],[L+20,H+20]]);
+  if(!T.rendre(L,cx,cy,r,rot,borne((3-z)/2.2,0,1))){x.fillStyle='#0B2A4A';x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+  // de près, l'image du globe est trop grosse : on pose dessus des tuiles satellite fines
+  const fin=borne((z-1.6)/1.2,0,1);$('credit').hidden=!fin;if(T.detail(L,H,cx,cy,r,rot,fin))dessiner();
+  const m=[-rot[0],-rot[1]],vue=Math.asin(Math.min(1,Math.hypot(Math.max(cx,L-cx),Math.max(cy,H-cy))/r+(z<8?.08:0)));
+  if(bords&&z<120){const pres=bords.filter(b=>d3.geoDistance(b.c,m)<vue+b.r).map(b=>b.l);
+    x.beginPath();chemin({type:'MultiLineString',coordinates:pres});x.strokeStyle=`rgba(255,255,255,${.34*borne((120-z)/80,0,1)})`;x.lineWidth=.8;x.stroke()}
+  x.lineCap=x.lineJoin='round';
+  if(s){
+    // plein = parcouru, pointillé = à venir. Un seul trait par période, pour des angles propres.
+    const faits=[[],[]],reste=[[],[]];
+    const vifs=[];                                                 // de près : étape par étape, seulement celles à l'écran
+    legs.forEach((l,i)=>{const k=+(i>=iSac);
+      if(z>6){if(d3.geoDistance(l.c,m)<vue+l.r){const ici=i===s.i&&s.route;vifs.push({k,fait:i<s.i?l.geo:ici?[...l.geo.slice(0,s.j),s.pos]:[],reste:i<s.i?[]:ici?[s.pos,...l.geo.slice(s.j)]:l.geo.slice()})}return}
+      if(i<s.i)faits[k].push(...l.gros);
+      else if(i===s.i&&s.route){faits[k].push(...l.geo.slice(0,s.j),s.pos);reste[k].push(s.pos,...l.geo.slice(s.j))}
+      else reste[k].push(...l.gros)});
+    proj.clipExtent(null);                                         // sinon les pointillés glissent quand la carte bouge
+    x.lineCap='butt';x.setLineDash([7,6]);
+    for(const v of vifs){v.reste.reverse();trait(v.reste,OMBRE,6);trait(v.reste,v.k?SAC:VOITURE,3)}
+    reste.forEach((f,k)=>{f.reverse();trait(f,OMBRE,6);trait(f,k?SAC:VOITURE,3)});
+    x.setLineDash([]);x.lineCap='round';
+    for(const v of vifs)trait(v.fait,OMBRE,7);for(const v of vifs)trait(v.fait,v.k?SAC:VOITURE,4);
+    for(const f of faits)trait(f,OMBRE,7);
+    trait(faits[0],VOITURE,4);trait(faits[1],SAC,4);
+    E.forEach((e,i)=>{if(!devant(e.p))return;const [a,b]=proj(e.p),r=i===survol?5:2.2;x.beginPath();x.arc(a,b,r,0,7);x.fillStyle='#FFF';x.fill();x.strokeStyle=OMBRE;x.lineWidth=1.5;x.stroke()});
+    const moi=$('moi'),vis=devant(s.pos);moi.hidden=!vis;
+    if(vis){const [a,b]=proj(s.pos);moi.style.transform=`translate(${a}px,${b}px)`;
+      if(s.route){const d=E[s.i+1].p[0]-E[s.i].p[0];if(Math.abs(d)>.2)moi.classList.toggle('gauche',d<0)}}
+    placer();texte(s);
+  }
+  if(joue||D?.joue)dessiner();
+}
+const JOUR=new Intl.DateTimeFormat('fr-CH',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),COURT=new Intl.DateTimeFormat('fr-CH',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),TICK=new Intl.DateTimeFormat('fr-CH',{day:'numeric',month:'short',timeZone:'UTC'});
+function odoSet(el,n){
+  const str=Math.round(n).toLocaleString('fr-CH').replace(/\s/g,' '), shape=str.replace(/\d/g,'#');
+  if(el.dataset.shape!==shape){
+    el.dataset.shape=shape; el.className='odo';
+    el.innerHTML=[...str].map(c=>/\d/.test(c)
+      ? `<span class="odo-d"><span class="odo-r">${
+          [0,1,2,3,4,5,6,7,8,9].map(d=>`<i>${d}</i>`).join('')}</span></span>`
+      : `<span class="odo-sep">${c}</span>`).join('');
+    void el.offsetHeight;  // force le calcul du style initial => ça anime
+  }
+  // --oh (hauteur d'une case) reste défini une seule fois, en CSS
+  const reels=el.querySelectorAll('.odo-r'); let k=0;
+  for(const c of str) if(/\d/.test(c))
+    reels[k++].style.transform=`translateY(calc(${-c} * var(--oh)))`;
+}
+let dit='',vuPays='',posPays=null;
+const chercher=p=>PAYS[pays.find(f=>d3.geoContains(f,p))?.properties.name];
+function paysDe(s){if(!pays.length||!E.length)return '';
+  if(!E[0].pays){let d='';for(const e of E)d=e.pays=chercher(e.p)||d}
+  if(!posPays||d3.geoDistance(s.pos,posPays)>=.0015){posPays=s.pos;vuPays=chercher(s.pos)||E[s.i].pays}
+  return vuPays}
+function texte(s){
+  const sac=s.i>iSac||s.i===iSac&&s.route,l=legs[s.i],ou=nomCourt(E[s.route?s.i+1:s.i].nom),p=paysDe(s),mode=sac?'Sac à dos':'Voiture';
+  const loc=s.route?`${l.moyen} vers ${ou}`:ou+(p?', '+p:''),q0=D?G[D.i].t:t,j=Math.floor((q0-t0)/864e5)+1,n=Math.floor((tFin-t0)/864e5)+1,h=(t-t0)/HEURE,q=[loc,j,Math.round(s.km),mode,COURT.format(q0)].join();
+  $('curseur').value=h;$('curseur').style.setProperty('--pct',h/$('curseur').max*100+'%');
+  if(q===dit)return;dit=q;
+  $('tl-date').textContent=COURT.format(q0);$('tl-loc').textContent=$('tl-loc').title=loc;document.body.classList.toggle('sac',sac);
+  $('s-day').textContent=`${j} / ${n}`;odoSet($('s-km'),s.km);$('s-mode').textContent=mode;
+  $('i-voiture').toggleAttribute('hidden',sac);$('i-sac').toggleAttribute('hidden',!sac);$('moi').classList.toggle('perso',sac?persoSac:perso);$('moi').classList.toggle('apied',sac);
+  $('curseur').setAttribute('aria-valuetext',`${JOUR.format(t)}, ${loc}`);
+}
+
+// Photos : regroupées par distance à l'écran pour le zoom courant (42 px, comme l'Afrique).
+let G=[],piles=[],niveau=null;const bulles=new Map();
+function regrouper(){const n=Math.round(Math.log2(z)*3)/3;if(n===niveau||!G.length)return;niveau=n;
+  const d=42/(R0*2**n);piles=[];
+  for(const g of G){const q=piles.find(q=>d3.geoDistance(q.p,g.p)<d);q?q.l.push(g):piles.push({p:g.p,l:[g]})}
+  bulles.forEach(b=>b.remove());bulles.clear()}
+// Photos réservées aux potes : chiffrées (AES-GCM) par publier.py. La clé arrive par le lien (#k=…), jamais envoyée au serveur, puis le navigateur la retient.
+const mini=g=>g.mini||`${BASE}vignettes/${g.fichier}`,claires=new Map();let cle=null;
+const lireBin=async f=>{const r=await fetch(BASE+f);if(!r.ok)throw Error(f);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},cle,b.slice(12))};
+const enClair=f=>{if(!claires.has(f)){const c=lireBin(f).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));c.catch(()=>claires.delete(f));claires.set(f,c)}return claires.get(f)};
+function charger(im,g,encore=()=>true){if(!g.f){im.src=BASE+'photos/'+g.fichier;return}
+  enClair(g.f).then(u=>{if(encore())im.src=u},()=>{if(encore())im.dispatchEvent(new Event('error'))})}
+async function photosPrivees(J){if(!J.prive)return;const N='cle-'+J.prive;let k=(location.hash.match(/^#k=([\w-]{43})$/)||[])[1],neuve=!!k;
+  try{k=k||localStorage.getItem(N)}catch{}
+  if(!k||!globalThis.crypto?.subtle)return;
+  try{cle=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    const l=JSON.parse(new TextDecoder().decode(await lireBin('prive/liste.bin')));
+    await Promise.all(l.map(async g=>{g.mini=await enClair(g.v)}));J.photos.push(...l);
+    if(neuve)try{localStorage.setItem(N,k);history.replaceState(null,'',location.pathname+location.search)}catch{}
+  }catch(e){console.warn('Photos réservées illisibles',e)}}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#k='))location.reload()});
+const fond=g=>`background-image:url('${mini(g)}')`;
+function placer(){if(D)return;regrouper();
+  piles.forEach((q,i)=>{const n=q.l.length,vis=devant(q.p);let b=bulles.get(i);
+    if(!vis){if(b)b.hidden=true;return}
+    const [a,c]=proj(q.p);if(a<-40||a>L+40||c<haut-50||c>H+40){if(b)b.hidden=true;return}
+    if(!b){b=document.createElement('button');b.type='button';b.className='bulle';b.dataset.i=i;$('photos').append(b);bulles.set(i,b)}
+    b.hidden=false;b.style.transform=`translate(${a}px,${c}px)`;
+    if(!b.dataset.n){b.dataset.n=n;b.style.zIndex=Math.min(n,250);b.setAttribute('aria-label',n>1?`${n} photos`:'1 photo');
+      b.innerHTML=n===1?`<div class="map-photo"><img src="${mini(q.l[0])}" alt="" draggable="false"></div>`
+        :`<div class="pile pile-photos">${q.l.slice(0,Math.min(3,n)).map((g,k)=>`<span class="pile-item ${['pile-top','pile-b1','pile-b2'][k]}" style="${fond(g)}"></span>`).reverse().join('')}<span class="pile-n">${n}</span></div>`}})}
+const ouvrirPile=b=>ouvrir(piles[b.dataset.i].l,b);
+
+// Visionneuse
+const lb=$('lightbox'),[prec,suiv]=lb.querySelectorAll('.lb-nav');let serie=[],rang=0,retour=null;
+function ouvrir(l,de){pause();serie=l;rang=0;retour=de;lb.classList.add('open');photo();suiv.style.display=prec.style.display=l.length>1?'grid':'none';(l.length>1?suiv:lb).focus()}
+function photo(){const g=serie[rang],im=lb.querySelector('img');
+  im.removeAttribute('src');charger(im,g,()=>serie[rang]===g);im.alt=`Photo du ${JOUR.format(g.vrai)}`;lb.querySelector('.lightbox-cap').textContent=JOUR.format(g.vrai);
+  if(serie[rang+1])charger(new Image(),serie[rang+1])}
+const pas=d=>{rang=(rang+d+serie.length)%serie.length;photo()},fermer=()=>{lb.classList.remove('open');retour?.focus({preventScroll:true})};
+lb.tabIndex=-1;prec.onclick=e=>{e.stopPropagation();pas(-1)};suiv.onclick=e=>{e.stopPropagation();pas(1)};
+let toucher=null;lb.ontouchstart=e=>toucher=e.touches[0].clientX;lb.ontouchend=e=>{const d=e.changedTouches[0].clientX-toucher;if(Math.abs(d)>45&&serie.length>1){e.preventDefault();pas(d<0?1:-1)}};
+lb.onclick=fermer;
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];
+  if(e.key==='Escape')fermer();else if(d&&serie.length>1)pas(d);else if(e.key==='Tab'){e.preventDefault();(document.activeElement===suiv?prec:suiv).focus()}else return;e.stopPropagation()},true);
+
+// Diaporama : une photo d'un côté, le marqueur qui roule sans s'arrêter de l'autre.
+// Les photos d'un même lieu se partagent la route qui y mène : à la dernière, on arrive.
+let etapesPhoto=[];                                              // par photo : km de départ, km d'arrivée, durée
+const POSE=3200,cadre=$('cadre');
+const instant=k=>{const l=legs.find(l=>k<=l.fin)||legs.at(-1);return l.dep+(k-l.debut)/Math.max(l.km,1e-6)*(l.arr-l.dep)};
+function preparer(){const k=G.map(g=>etat(g.t).km);etapesPhoto=[];let a=0;
+  for(let i=0;i<G.length;){let j=i+1;
+    while(j<G.length&&(k[j]-k[i]<1||k[j]-a<1))j++;                 // les photos du départ roulent avec celles du premier arrêt
+    if(k[j-1]-a<1&&j<G.length){const d=k[j];while(j<G.length&&k[j]-d<1)j++}
+    const b=j<G.length?k[j-1]:legs.at(-1).fin,n=j-i,ms=Math.max(POSE,Math.min(6000,(b-a)*6)/n);
+    for(let q=0;q<n;q++)etapesPhoto.push({a:a+(b-a)*q/n,b:a+(b-a)*(q+1)/n,ms});a=b;i=j}}
+function diapo(on){
+  if(on&&!G.length)return;pause();cacher();
+  if(on){let i=t>=tFin-1?0:G.findIndex(g=>g.t>=t);D={i:-1,joue:true,avant:{z,rot:[...rot],suivre}};cadre.hidden=false;taille();z=4.5;suivre=true;poser(i<0?0:i)}
+  else{({z,rot,suivre}=D.avant);D=null;cadre.hidden=true;cadre.replaceChildren()}
+  document.body.classList.toggle('diapo',!!D);$('diapo').setAttribute('aria-pressed',!!D);$('diapo').querySelector('span').textContent=D?'Quitter':'Diaporama';
+  $('diapo').setAttribute('aria-label',D?'Quitter le diaporama':'Diaporama');niveau=null;taille();dernier=performance.now();bouton();dessiner()}
+function poser(i){const g=G[i];D.i=i;D.f=0;D.pret=false;suivre=true;t=instant(etapesPhoto[i].a);
+  const ici=D,f=document.createElement('figure'),a=new Image();
+  a.alt=`Photo du ${JOUR.format(g.vrai)}`;
+  f.style.setProperty('--r',((i*37)%7-3)*.9+'deg');f.append(a);
+  a.onload=a.onerror=()=>{if(D!==ici||D.i!==i)return;cadre.append(f);f.offsetWidth;f.classList.add('vu');D.pret=true;
+    const vieux=[...cadre.children].slice(0,-4);                  // les derniers tirages restent dessous
+    vieux.forEach(v=>v.classList.add('part'));setTimeout(()=>vieux.forEach(v=>v.remove()),700);
+    for(const n of [i+1,i+2,i-1])if(G[n])charger(new Image(),G[n])};
+  charger(a,g);dessiner()}
+function defiler(dt){
+  if(!D.pret)return;                                              // on attend que la photo soit chargée
+  const q=etapesPhoto[D.i];D.f=Math.min(1,D.f+dt/q.ms);t=instant(q.a+(q.b-q.a)*D.f);
+  if(D.f<1)return;
+  if(D.i<G.length-1)poser(D.i+1);else{D.joue=false;bouton()}}
+const sauter=d=>{const i=borne(D.i+d,0,G.length-1);if(i!==D.i)poser(i)};
+$('diapo').onclick=()=>{diapo(!D);if(D)$('diapo').blur()};           // sinon Espace appuierait sur « Quitter »
+cadre.onclick=()=>sauter(1);
+let glisse=null,saut=0;cadre.ontouchstart=e=>glisse=e.touches[0].clientX;cadre.ontouchend=e=>{const d=e.changedTouches[0].clientX-glisse;if(Math.abs(d)>45){e.preventDefault();sauter(d<0?1:-1)}};
+
+// Lecture : allure constante sur la carte, sans arrêt aux étapes (la date saute les séjours)
+function avancer(dt){let r=330*Math.min(1,5/z)*dt/1000;                // de près, moins de km par seconde
+  for(let n=0;n<40&&r>0;n++){const s=etat(t),l=legs[s.i];if(!l){t=tFin;pause();return}
+    t=Math.max(t,l.dep);const reste=l.fin-etat(t).km;
+    if(r>=reste){t=l.arr;r-=reste}else{t+=r/l.km*(l.arr-l.dep);r=0}}}
+const ICONES={lire:'M3 2l11 6-11 6z',pause:'M3 2h4v12H3zM9 2h4v12H9z'};
+function bouton(){const actif=D?D.joue:joue;$('lire').setAttribute('aria-label',actif?'Pause':'Lecture');$('lire').querySelector('path').setAttribute('d',ICONES[actif?'pause':'lire'])}
+function pause(){joue=false;if(D)D.joue=false;bouton();dessiner()}
+function lire(){
+  if(D){D.joue=!D.joue;if(D.joue&&D.i>=G.length-1)poser(0);dernier=performance.now();bouton();return dessiner()}
+  if(joue)return pause();if(t>=tFin-1)t=t0;if(!suivre&&z<1.5)z=Z;if(z>12)z=12;suivre=true;joue=true;dernier=performance.now();cacher();bouton();dessiner()}
+function ensemble(){suivre=false;joue=false;z=1;const g=d3.geoCentroid({type:'MultiPoint',coordinates:E.map(e=>e.p)});rot=[-g[0],-g[1]+4];bouton();dessiner()}
+function aller(q){t=borne(q,t0,tFin);cacher();if(D){const i=G.findIndex(g=>g.t>=t);return poser(i<0?G.length-1:i)}if(!suivre&&z>1.2){suivre=true;bouton()}dessiner()}
+$('lire').onclick=lire;
+$('curseur').oninput=e=>{joue=false;bouton();aller(t0+e.target.value*HEURE)};
+$('curseur').onkeydown=e=>{if(D&&/^Arrow/.test(e.key))return;const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();joue=false;bouton();aller(t+d*24*HEURE)}};
+addEventListener('keydown',e=>{if(lb.classList.contains('open'))return;if(e.key===' '&&!/BUTTON|A/.test(e.target.tagName)){e.preventDefault();lire()}else if(D&&e.key==='Escape')diapo(false);else if(D&&/^Arrow/.test(e.key)){e.preventDefault();if(e.repeat&&performance.now()-saut<180)return;saut=performance.now();sauter(/Right|Down/.test(e.key)?1:-1)}else if(e.key==='+')zoomer(z*1.4);else if(e.key==='-')zoomer(z/1.4)});
+
+// Étapes : survoler montre le nom, cliquer y va
+let survol=-1;
+function sous(a,b,tol){let m=-1,d=tol;E.forEach((e,i)=>{if(!devant(e.p))return;const p=proj(e.p),k=Math.hypot(p[0]-a,p[1]-b);if(k<d){d=k;m=i}});return m}
+function montrer(i){if(i!==survol){survol=i;S.classList.toggle('vise',i>=0);$('plaque').hidden=i<0;
+    if(i>=0){const s=document.createElement('strong');s.textContent=nomCourt(E[i].nom);$('plaque').replaceChildren(s,JOUR.format(E[i].t))}dessiner()}
+  if(i>=0){const [a,b]=proj(E[i].p),q=$('plaque').getBoundingClientRect();$('plaque').style.transform=`translate(${borne(a+14,8,L-q.width-8)}px,${b+q.height+20>H?b-q.height-14:b+14}px)`}}
+const cacher=()=>montrer(-1);
+const doigts=new Map();let depart=null,ecart=0,calme;
+S.onpointerdown=e=>{S.setPointerCapture(e.pointerId);doigts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(doigts.size===1)depart={x:e.clientX,y:e.clientY,rot:[...rot],glisse:false,bulle:e.target.closest('.bulle')};
+  if(doigts.size===2){const [a,b]=[...doigts.values()];ecart=Math.hypot(a[0]-b[0],a[1]-b[1])/z;if(depart)depart.glisse=true}};
+S.onpointermove=e=>{
+  if(!doigts.has(e.pointerId)){if(e.pointerType!=='touch'&&!joue)montrer(e.target.closest('.bulle')?-1:sous(e.clientX,e.clientY,9));return}
+  doigts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(doigts.size===2){const [a,b]=[...doigts.values()];zoomer(Math.hypot(a[0]-b[0],a[1]-b[1])/ecart,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+  if(!depart)return;const dx=e.clientX-depart.x,dy=e.clientY-depart.y;if(!depart.glisse&&Math.hypot(dx,dy)<6)return;
+  if(!depart.glisse){depart.glisse=true;depart.rot=[...rot];cacher();S.classList.add('tire');suivre=false;bouton()}
+  const k=57.3/(R0*z);rot=[depart.rot[0]+dx*k,borne(depart.rot[1]-dy*k,-80,80)];dessiner()};
+S.onpointerup=S.onpointercancel=e=>{doigts.delete(e.pointerId);S.classList.remove('tire');
+  if(doigts.size===1){const [a,b]=[...doigts.values()][0];depart={x:a,y:b,rot:[...rot],glisse:true};return}
+  if(e.type==='pointerup'&&depart&&!depart.glisse&&depart.bulle)ouvrirPile(depart.bulle);
+  else if(e.type==='pointerup'&&depart&&!depart.glisse){const i=sous(e.clientX,e.clientY,e.pointerType==='touch'?24:12);
+    if(i>=0){joue=false;bouton();aller(E[i].t);montrer(i);if(suivre)requestAnimationFrame(()=>montrer(i))}else cacher()}
+  depart=null};
+S.onpointerleave=e=>{if(e.pointerType!=='touch')cacher()};
+// Jusqu'à ~35 m par pixel. Le point sous la souris (ou entre les doigts) reste en place, sauf quand on suit le marqueur.
+function zoomer(n,a,b){const c=centre(),inv=()=>{proj.translate(c).scale(R0*z).rotate(rot);const p=proj.invert([a,b]);return p&&isFinite(p[0]+p[1])?p:null};
+  const ancre=a!=null&&!joue&&!D&&Math.hypot(a-c[0],b-c[1])<R0*z*.9?inv():null;
+  z=borne(n,.8,D?30:180000/R0);
+  if(ancre){suivre=false;for(let i=0;i<4;i++){const q=inv();if(!q)break;rot=[rot[0]+((q[0]-ancre[0]+540)%360-180),borne(rot[1]+q[1]-ancre[1],-80,80)]}}
+  cacher();dessiner()}
+S.addEventListener('wheel',e=>{e.preventDefault();zoomer(z*Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)),e.clientX,e.clientY)},{passive:false});
+$('photos').onclick=e=>{const b=e.target.closest('.bulle');if(b&&!e.detail)ouvrirPile(b)};   // clavier : Entrée sur une pile
+
+onresize=()=>{niveau=null;taille()};taille();bouton();
+const lireJson=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
+Promise.all([lireJson(BASE+'trip.json'),lireJson(BASE+'routes.json')]).then(async([J,R])=>{await photosPrivees(J);
+  document.title=J.titre;$('titre').textContent=J.titre;
+  E=J.etapes.map(e=>({...e,p:[e.pos[1],e.pos[0]],t:Date.parse(`${e.date}T${e.heure||'12:00'}:00Z`)}));
+  if(J.voiture){perso=true;for(const c of['droite','gauche']){const im=new Image();im.className=c;im.alt='';im.src=`${BASE}${J.voiture}-${c}.webp`;im.onerror=()=>{perso=false;$('moi').classList.remove('perso')};$('moi').append(im)}}
+  if(J.sac){persoSac=true;const im=new Image();im.className='marche';im.alt='';im.src=`${BASE}${J.sac}.webp`;im.onerror=()=>{persoSac=false;$('moi').classList.remove('perso')};$('moi').append(im)}
+  iSac=J.sacDepuis?E.findIndex(e=>e.nom.startsWith(J.sacDepuis)):E.length;if(iSac<0)iSac=E.length;
+  t0=E[0].t;tFin=Math.max(E.at(-1).t,Date.parse(J.fin+'T12:00:00Z'));let total=0;
+  for(let i=1;i<E.length;i++){const a=E[i-1],b=E[i],cle=[a,b].map(e=>e.pos.map(v=>v.toFixed(4)).join(',')).join(';');
+    const geo=(R[cle]||[a.pos,b.pos]).map(p=>[p[1],p[0]]),cum=[0];for(let j=1;j<geo.length;j++)cum.push(cum[j-1]+d3.geoDistance(geo[j-1],geo[j])*6371);
+    const km=cum.at(-1),sac=i>iSac,m=b.mode||'route',v=VITESSE[m==='route'&&!sac?'voiture':m]||55;
+    const moyen=b.avec==='taxi'?'En taxi 4×4':b.avec==='stop'?'En stop':m==='train'?'En train':m==='bateau'?'En bateau':sac?'Par la route':'En voiture';
+    const c=d3.geoInterpolate(geo[0],geo.at(-1))(.5);
+    let vu=geo[0];const gros=geo.filter((p,j)=>{if(j&&j<geo.length-1&&d3.geoDistance(p,vu)<4e-4)return false;vu=p;return true});   // un point tous les ~2,5 km, pour les vues de loin
+    legs.push({gros,c,r:d3.max(geo,p=>d3.geoDistance(p,c)),geo,cum,km,debut:total,fin:total+=km,arr:b.t,dep:Math.max(a.t,b.t-km/v*HEURE),moyen})}
+  $('curseur').max=Math.ceil((tFin-t0)/HEURE);
+  $('tagline').textContent=`Carnet de route · ${TICK.format(t0)} → ${TICK.format(tFin)}`;
+  $('ticks').replaceChildren(...[0,.25,.5,.75,1].map(f=>{const i=document.createElement('span');i.textContent=TICK.format(t0+(tFin-t0)*f);return i}));
+  // photo sans GPS : placée à son heure sur le trajet
+  G=J.photos.filter(p=>p.statut==='garde').map(p=>{const h=Date.parse(p.date+':00Z'),exact=p.precision==='exacte'&&!!p.pos;const s=etat(borne(h,t0,tFin));return {...p,t:Math.max(h,t0),vrai:h,exact,lieu:exact?p.lieu:s.route?`vers ${E[s.i+1].nom}`:E[s.i].nom,p:exact?[p.pos[1],p.pos[0]]:s.pos}}).sort((a,b)=>a.t-b.t);preparer();
+  taille();t=tFin;ensemble();
+}).catch(e=>{console.error(e);$('tl-loc').textContent='Le trajet ne se charge pas. Recharge la page.'});
+lireJson(ATLAS+'50m.json').then(a=>{const o=a.objects.countries;bords=topojson.mesh(a,o,(p,q)=>p!==q).coordinates.map(l=>{const c=l[l.length>>1];return {l,c,r:d3.max(l,p=>d3.geoDistance(p,c))}});pays=topojson.feature(a,o).features.filter(f=>PAYS[f.properties.name]);dessiner()}).catch(()=>{});
+</script>
+</body>
+</html>
