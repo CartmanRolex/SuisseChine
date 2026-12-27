@@ -455,7 +455,7 @@ Promise.all([lireJson(BASE+'trip.json'),lireJson(BASE+'routes.json')]).then(asyn
   $('ticks').replaceChildren(...[0,.25,.5,.75,1].map(f=>{const i=document.createElement('span');i.textContent=TICK.format(t0+(tFin-t0)*f);return i}));
   // photo sans GPS : placée à son heure sur le trajet
   G=J.photos.filter(p=>p.statut==='garde').map(p=>{const h=Date.parse(p.date+':00Z'),exact=p.precision==='exacte'&&!!p.pos;const s=etat(borne(h,t0,tFin));return {...p,t:Math.max(h,t0),vrai:h,exact,lieu:exact?p.lieu:s.route?`vers ${E[s.i+1].nom}`:E[s.i].nom,p:exact?[p.pos[1],p.pos[0]]:s.pos}}).sort((a,b)=>a.t-b.t);preparer();
-  taille();t=tFin;ensemble();
+  taille();t=t0;ensemble();                                        // ouverture au premier jour, globe entier
 }).catch(e=>{console.error(e);$('tl-loc').textContent='Le trajet ne se charge pas. Recharge la page.'});
 lireJson(ATLAS+'50m.json').then(a=>{const o=a.objects.countries;bords=topojson.mesh(a,o,(p,q)=>p!==q).coordinates.map(l=>{const c=l[l.length>>1];return {l,c,r:d3.max(l,p=>d3.geoDistance(p,c))}});pays=topojson.feature(a,o).features.filter(f=>PAYS[f.properties.name]);dessiner()}).catch(()=>{});
 </script>

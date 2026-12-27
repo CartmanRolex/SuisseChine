@@ -1,5 +1,5 @@
 // Terre satellite + ciel étoilé, même projection orthographique que d3.geoOrthographic.
-// Repris de monde/site/index.html (à garder pareil, sauf les tuiles, qui n'existent qu'ici). Les images sont dans monde/site/.
+// Repris de l'ancien globe d'accueil (satellite), plus les tuiles. Les images sont à côté, dans site/.
 const IMAGES='./', SOLEIL=[.34,.56,.755];
 const FRAG=`#version 300 es
 precision highp float;
